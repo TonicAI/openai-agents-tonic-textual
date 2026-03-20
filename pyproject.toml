@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "openai-agents-tonic-textual"
+version = "0.1.0"
+description = "Tonic Textual PII redaction tools and guardrails for the OpenAI Agents SDK"
+authors = [{ name = "Tonic AI", email = "support@tonic.ai" }]
+requires-python = ">=3.10,<4.0"
+readme = "README.md"
+license = "MIT"
+keywords = ["openai", "agents", "tonic", "textual", "pii", "redaction", "privacy", "guardrails"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Security",
+]
+dependencies = [
+    "openai-agents>=0.6.0",
+    "tonic-textual>=3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.0",
+]
+
+[project.urls]
+Homepage = "https://www.tonic.ai/textual"
+Repository = "https://github.com/TonicAI/textual-ai-integrations"
+
+[tool.hatch.build.targets.sdist]
+include = ["openai_agents_tonic_textual/"]
+
+[tool.hatch.build.targets.wheel]
+include = ["openai_agents_tonic_textual/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.mypy]
+disallow_untyped_defs = true
+ignore_missing_imports = true
+python_version = "3.10"
