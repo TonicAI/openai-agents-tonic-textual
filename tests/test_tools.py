@@ -16,7 +16,6 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
@@ -65,9 +64,7 @@ def mock_textual_ner():
         "[NAME_GIVEN] lives at [LOCATION_ADDRESS]",
         [_FakeReplacement("NAME_GIVEN"), _FakeReplacement("LOCATION_ADDRESS")],
     )
-    client.redact_json.return_value = _make_redaction_result(
-        '{"name": "[NAME_GIVEN]"}'
-    )
+    client.redact_json.return_value = _make_redaction_result('{"name": "[NAME_GIVEN]"}')
     client.redact_html.return_value = _make_redaction_result(
         "<p>[NAME_GIVEN] lives here</p>"
     )
@@ -177,9 +174,7 @@ class TestFactory:
         from openai_agents_tonic_textual.base import textual_tools
 
         textual_tools(api_key="k", base_url="https://custom.host")
-        ner_cls.assert_called_once_with(
-            api_key="k", base_url="https://custom.host"
-        )
+        ner_cls.assert_called_once_with(api_key="k", base_url="https://custom.host")
 
     def test_missing_sdk_raises(self):
         """If tonic_textual is not installed the error message is helpful."""
@@ -373,7 +368,9 @@ class TestExtractEntities:
     def test_basic_extraction(self, tools, mock_textual_ner):
         _, client = mock_textual_ner
         r1 = _FakeReplacement("NAME_GIVEN", text="John", start=0, end=4, score=0.99)
-        r2 = _FakeReplacement("LOCATION_ADDRESS", text="123 Main St", start=14, end=25, score=0.95)
+        r2 = _FakeReplacement(
+            "LOCATION_ADDRESS", text="123 Main St", start=14, end=25, score=0.95
+        )
         client.redact.return_value = _make_redaction_result(
             "[NAME_GIVEN] lives at [LOCATION_ADDRESS]", [r1, r2]
         )
@@ -400,9 +397,7 @@ class TestExtractEntities:
 
     def test_html_redirect(self, tools):
         tool = _get_tool(tools, "extract_entities")
-        result = _invoke(
-            tool, json.dumps({"text": "<html><body>John</body></html>"})
-        )
+        result = _invoke(tool, json.dumps({"text": "<html><body>John</body></html>"}))
         assert "Error" in result
         assert "HTML" in result
 
@@ -458,9 +453,7 @@ class TestInputGuardrail:
 
         ctx = RunContextWrapper(context=None)
         agent = Agent(name="test")
-        result = guardrail.guardrail_function(
-            ctx, agent, "Hello world, how are you?"
-        )
+        result = guardrail.guardrail_function(ctx, agent, "Hello world, how are you?")
         assert result.tripwire_triggered is False
         assert result.output_info["pii_detected"] is False
 
@@ -481,9 +474,7 @@ class TestInputGuardrail:
 
         ctx = RunContextWrapper(context=None)
         agent = Agent(name="test")
-        result = guardrail.guardrail_function(
-            ctx, agent, "John at john@example.com"
-        )
+        result = guardrail.guardrail_function(ctx, agent, "John at john@example.com")
         assert result.tripwire_triggered is True
         assert result.output_info["entity_count"] == 1
 
@@ -496,9 +487,7 @@ class TestInputGuardrail:
         from openai_agents_tonic_textual.base import textual_input_guardrail
 
         # Only watch for SSN -- NAME_GIVEN should not trigger
-        guardrail = textual_input_guardrail(
-            api_key="test-key", entities=["US_SSN"]
-        )
+        guardrail = textual_input_guardrail(api_key="test-key", entities=["US_SSN"])
 
         from agents import Agent, RunContextWrapper
 
@@ -528,9 +517,7 @@ class TestInputGuardrail:
     def test_guardrail_parallel_option(self, mock_textual_ner):
         from openai_agents_tonic_textual.base import textual_input_guardrail
 
-        guardrail = textual_input_guardrail(
-            api_key="test-key", run_in_parallel=True
-        )
+        guardrail = textual_input_guardrail(api_key="test-key", run_in_parallel=True)
         assert guardrail.run_in_parallel is True
 
 
@@ -565,9 +552,7 @@ class TestOutputGuardrail:
 
     def test_guardrail_passes_clean_output(self, mock_textual_ner):
         _, client = mock_textual_ner
-        client.redact.return_value = _make_redaction_result(
-            "The answer is 42.", []
-        )
+        client.redact.return_value = _make_redaction_result("The answer is 42.", [])
         from openai_agents_tonic_textual.base import textual_output_guardrail
 
         guardrail = textual_output_guardrail(api_key="test-key")
@@ -589,17 +574,13 @@ class TestOutputGuardrail:
         from openai_agents_tonic_textual.base import textual_output_guardrail
 
         # Only trigger on US_SSN
-        guardrail = textual_output_guardrail(
-            api_key="test-key", entities=["US_SSN"]
-        )
+        guardrail = textual_output_guardrail(api_key="test-key", entities=["US_SSN"])
 
         from agents import Agent, RunContextWrapper
 
         ctx = RunContextWrapper(context=None)
         agent = Agent(name="test")
-        result = guardrail.guardrail_function(
-            ctx, agent, "John at 123-45-6789"
-        )
+        result = guardrail.guardrail_function(ctx, agent, "John at 123-45-6789")
         assert result.tripwire_triggered is True
         assert result.output_info["entity_count"] == 1
 
@@ -611,9 +592,7 @@ class TestOutputGuardrail:
         )
         from openai_agents_tonic_textual.base import textual_output_guardrail
 
-        guardrail = textual_output_guardrail(
-            api_key="test-key", entities=["US_SSN"]
-        )
+        guardrail = textual_output_guardrail(api_key="test-key", entities=["US_SSN"])
 
         from agents import Agent, RunContextWrapper
 
@@ -649,9 +628,7 @@ class TestOutputGuardrail:
 
         ctx = RunContextWrapper(context=None)
         agent = Agent(name="test")
-        result = guardrail.guardrail_function(
-            ctx, agent, {"name": "John Smith"}
-        )
+        result = guardrail.guardrail_function(ctx, agent, {"name": "John Smith"})
         assert result.tripwire_triggered is True
 
 
