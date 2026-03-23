@@ -1,0 +1,13 @@
+[project]
+name = "openai-agents-tonic-textual-example"
+version = "0.1.0"
+description = "Example agent using Tonic Textual PII tools and guardrails with the OpenAI Agents SDK"
+requires-python = ">=3.10.0,<4.0.0"
+dependencies = [
+    "openai-agents-tonic-textual",
+    "openai-agents>=0.6.0",
+    "litellm",
+]
+
+[tool.uv.sources]
+openai-agents-tonic-textual = { path = ".." }
