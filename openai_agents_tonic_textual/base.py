@@ -1,4 +1,4 @@
-"""Tonic Textual PII detection, redaction, and entity extraction tools and guardrails for the OpenAI Agents SDK."""
+"""Tonic Textual PII tools and guardrails for the OpenAI Agents SDK."""
 
 from __future__ import annotations
 
@@ -53,8 +53,7 @@ def _init_client(
         from tonic_textual.redact_api import TextualNer
     except ImportError as exc:
         raise ImportError(
-            "Could not import tonic_textual. "
-            "Install it with: pip install tonic-textual"
+            "Could not import tonic_textual. Install it with: pip install tonic-textual"
         ) from exc
 
     resolved_key = api_key or os.environ.get("TONIC_TEXTUAL_API_KEY", "")
@@ -178,9 +177,7 @@ def textual_tools(
                 f"If this is plain text, {_TEXT_TOOL_REDIRECT.lower()}"
             )
         try:
-            return client.redact_json(
-                json_string, **redact_kwargs
-            ).redacted_text
+            return client.redact_json(json_string, **redact_kwargs).redacted_text
         except Exception as exc:
             return f"Error redacting JSON: {exc}"
 
@@ -202,9 +199,7 @@ def textual_tools(
         if not html or not html.strip():
             return "Error: input HTML is empty."
         if _looks_like_json(html):
-            return (
-                f"Error: input looks like JSON, not HTML. {_JSON_TOOL_REDIRECT}"
-            )
+            return f"Error: input looks like JSON, not HTML. {_JSON_TOOL_REDIRECT}"
         try:
             return client.redact_html(html, **redact_kwargs).redacted_text
         except Exception as exc:
@@ -262,9 +257,7 @@ def textual_tools(
             with open(file_path, "rb") as fh:
                 job_id = client.start_file_redaction(fh, file_name)
 
-            redacted_bytes = client.download_redacted_file(
-                job_id, **redact_kwargs
-            )
+            redacted_bytes = client.download_redacted_file(job_id, **redact_kwargs)
 
             with open(output_path, "wb") as fh:
                 fh.write(redacted_bytes)
