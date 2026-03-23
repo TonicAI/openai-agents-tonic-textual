@@ -14,6 +14,16 @@ Tonic Textual is a transformer-based PII engine supporting 46+ entity types acro
 pip install openai-agents-tonic-textual
 ```
 
+## Authentication
+
+All functions read from the `TONIC_TEXTUAL_API_KEY` environment variable by default:
+
+```bash
+export TONIC_TEXTUAL_API_KEY="your-textual-api-key"
+```
+
+You can also pass `api_key=` explicitly to any function if you prefer.
+
 ## Quick Start
 
 ### Tools (agent actively calls redaction)
@@ -22,13 +32,10 @@ pip install openai-agents-tonic-textual
 from agents import Agent, Runner
 from openai_agents_tonic_textual import textual_tools
 
-# API key from constructor arg or TONIC_TEXTUAL_API_KEY env var
-tools = textual_tools(api_key="your-key")
-
 agent = Agent(
     name="PII Redactor",
     instructions="Use the available tools to redact PII from any input.",
-    tools=tools,
+    tools=textual_tools(),
 )
 
 result = Runner.run_sync(agent, "Redact: John Smith lives at 123 Main St")
@@ -41,12 +48,10 @@ print(result.final_output)
 from agents import Agent, Runner, InputGuardrailTripwireTriggered
 from openai_agents_tonic_textual import textual_input_guardrail
 
-guardrail = textual_input_guardrail(api_key="your-key")
-
 agent = Agent(
     name="Safe Assistant",
     instructions="You are a helpful assistant.",
-    input_guardrails=[guardrail],
+    input_guardrails=[textual_input_guardrail()],
 )
 
 try:
@@ -62,12 +67,10 @@ except InputGuardrailTripwireTriggered as e:
 from agents import Agent, Runner, OutputGuardrailTripwireTriggered
 from openai_agents_tonic_textual import textual_output_guardrail
 
-guardrail = textual_output_guardrail(api_key="your-key")
-
 agent = Agent(
     name="Safe Assistant",
     instructions="You are a helpful assistant.",
-    output_guardrails=[guardrail],
+    output_guardrails=[textual_output_guardrail()],
 )
 
 try:
@@ -77,7 +80,7 @@ except OutputGuardrailTripwireTriggered as e:
     print(f"PII in output! Redacted: {info['redacted_text']}")
 ```
 
-### Both Guardrails (belt and suspenders)
+### Both Guardrails
 
 ```python
 from openai_agents_tonic_textual import textual_input_guardrail, textual_output_guardrail
@@ -85,8 +88,8 @@ from openai_agents_tonic_textual import textual_input_guardrail, textual_output_
 agent = Agent(
     name="Fully guarded assistant",
     instructions="You are a helpful assistant.",
-    input_guardrails=[textual_input_guardrail(api_key="your-key")],
-    output_guardrails=[textual_output_guardrail(api_key="your-key")],
+    input_guardrails=[textual_input_guardrail()],
+    output_guardrails=[textual_output_guardrail()],
 )
 ```
 
@@ -107,7 +110,6 @@ agent = Agent(
 
 ```python
 tools = textual_tools(
-    api_key="your-key",
     generator_default="Synthesis",  # "Off", "Redaction", or "Synthesis"
     generator_config={
         "NAME_GIVEN": "Synthesis",
@@ -126,7 +128,7 @@ tools = textual_tools(
 ### Self-Hosted Deployments
 
 ```python
-tools = textual_tools(api_key="your-key", base_url="https://textual.your-company.com")
+tools = textual_tools(base_url="https://textual.your-company.com")
 ```
 
 ### Guardrail Entity Filtering
@@ -136,12 +138,10 @@ Only trigger guardrails for specific PII types:
 ```python
 # Works the same for both input and output guardrails
 input_guard = textual_input_guardrail(
-    api_key="your-key",
     entities=["US_SSN", "CREDIT_CARD"],  # Only block SSNs and credit cards
 )
 
 output_guard = textual_output_guardrail(
-    api_key="your-key",
     entities=["US_SSN", "CREDIT_CARD"],
 )
 ```
